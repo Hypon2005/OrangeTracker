@@ -29,20 +29,22 @@ jobs:
           pip install --upgrade pip
           pip install "cython<3.0" buildozer virtualenv sh
 
-      - name: 6. Generate Blueprint File
+      - name: 6. Pre-Build Sandbox Injection
         run: |
           buildozer init
           sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
-
-      - name: 7. Force Auto-Accept Licenses & Run Native Assembly
-        run: |
-          # Automatically inject "yes" into every single Google SDK license prompt
-          mkdir -p ~/.android
-          touch ~/.android/repositories.cfg
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           
-          # Run the main build compiler
-          export ANDROID_HOME=$ANDROID_SDK_ROOT
+          # Force create Buildozer's secret target directory structures manually
+          mkdir -p /home/runner/.buildozer/android/platform/android-sdk/build-tools/34.0.0/
+          
+          # Copy the missing working system files directly into Buildozer's folder
+          cp -r $ANDROID_SDK_ROOT/build-tools/34.0.0/* /home/runner/.buildozer/android/platform/android-sdk/build-tools/34.0.0/
+          
+          # Verify the directory link works perfectly
+          ls /home/runner/.buildozer/android/platform/android-sdk/build-tools/34.0.0/
+
+      - name: 7. Run Native Assembly
+        run: |
           buildozer -v android debug
 
       - name: 8. Deliver App Package
