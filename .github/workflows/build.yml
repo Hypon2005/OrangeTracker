@@ -1,0 +1,31 @@
+name: Build Android APK
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup System Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Buildozer System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libtool-bin autoconf automake pkg-config libffi-dev openjdk-17-jdk
+
+      - name: Compile APK with Buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          command: buildozer -v android debug
+          repository_root: .
+
+      - name: Package and Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeTracker-APK
+          path: bin/*.apk
