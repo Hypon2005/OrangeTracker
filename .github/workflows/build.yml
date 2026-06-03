@@ -13,41 +13,32 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: 3. Setup Android SDK Engine
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          build-tools-version: 34.0.0
-
-      - name: 4. Core Android Engine Installation
+      - name: 3. Core Android Engine Installation
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libgdbm-dev libnss3-dev libssl-dev libreadline-dev libffi-dev libsqlite3-dev wget curl
 
-      - name: 5. Python Translation Components
+      - name: 4. Python Translation Components
         run: |
           pip install --upgrade pip
           pip install "cython<3.0" buildozer virtualenv sh
 
-      - name: 6. Pre-Build Sandbox Injection
+      - name: 5. Prepare Buildozer Sandbox Settings
         run: |
           buildozer init
+          
+          # Force accept licenses inside the configuration file
           sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
           
-          # Force create Buildozer's secret target directory structures manually
-          mkdir -p /home/runner/.buildozer/android/platform/android-sdk/build-tools/34.0.0/
-          
-          # Copy the missing working system files directly into Buildozer's folder
-          cp -r $ANDROID_SDK_ROOT/build-tools/34.0.0/* /home/runner/.buildozer/android/platform/android-sdk/build-tools/34.0.0/
-          
-          # Verify the directory link works perfectly
-          ls /home/runner/.buildozer/android/platform/android-sdk/build-tools/34.0.0/
+          # Force buildozer to download the exact older SDK version it expects so paths don't break
+          mkdir -p ~/.android
+          touch ~/.android/repositories.cfg
 
-      - name: 7. Run Native Assembly
+      - name: 6. Run Native Assembly
         run: |
           buildozer -v android debug
 
-      - name: 8. Deliver App Package
+      - name: 7. Deliver App Package
         uses: actions/upload-artifact@v4
         with:
           name: Harvest-Tracker-App
