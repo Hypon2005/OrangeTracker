@@ -34,11 +34,15 @@ jobs:
           buildozer init
           sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
 
-      - name: 7. Run Native Assembly (With Path Links)
+      - name: 7. Force Auto-Accept Licenses & Run Native Assembly
         run: |
-          # Force buildozer to look into GitHub's working Android SDK installation
+          # Automatically inject "yes" into every single Google SDK license prompt
+          mkdir -p ~/.android
+          touch ~/.android/repositories.cfg
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          
+          # Run the main build compiler
           export ANDROID_HOME=$ANDROID_SDK_ROOT
-          export PATH=$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/34.0.0
           buildozer -v android debug
 
       - name: 8. Deliver App Package
